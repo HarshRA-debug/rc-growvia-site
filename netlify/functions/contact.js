@@ -38,5 +38,15 @@ exports.handler = async (event) => {
   });
 
   if (!mail.ok) console.error("Resend error", mail.status, await mail.text());
-  return { statusCode: 200, body: JSON.stringify({ ok: true }) };
+    const sheetUrl = process.env.SHEET_WEBHOOK_URL;                               
+  if (sheetUrl) {
+    try {
+      await fetch(sheetUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ name, email, phone, website, business, message })
+      });
+    } catch (err) { console.error("Sheet error", err); }
+  }
+  return { statusCode: 200, body: JSON.stringify({ ok: true }) };                      
 };
